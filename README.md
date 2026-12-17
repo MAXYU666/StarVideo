@@ -1,5 +1,7 @@
 # 星星视频 StarVideo
 
+[English](#english) · 中文
+
 玻璃质感的本地音视频播放器，Rust + Tauri 2 构建，前端原生 HTML/CSS/JS。
 
 ## 功能概览
@@ -35,3 +37,55 @@ npm run tauri build
 ## 下载安装
 
 前往 [Releases](../../releases) 页面下载对应 Windows 安装包。
+
+## 许可证
+
+本项目基于 [MIT 许可证](LICENSE) 开源。
+
+---
+
+<a id="english"></a>
+
+# StarVideo
+
+English · [中文](#星星视频-starvideo)
+
+A glass-style local audio/video player built with Rust + Tauri 2, with a vanilla HTML/CSS/JS frontend.
+
+## Features
+
+- Ambient color extraction, per-item progress with card progress bars, hover frame preview on the seek bar
+- Up Next queue, auto-play next episode at the end card, full-screen Now Playing, picture-in-picture / mini player
+- Poster-wall media library, favorites and smart sorting, dark / light / system theme
+- Full keyboard focus navigation, shared-element transitions, audio fade in/out, 10-band equalizer
+- Common formats: mp4 / mkv / webm / mov / avi / flv / wmv / ts / mpeg / rmvb and more
+
+## Directory
+
+```
+src/            Frontend pages (HTML / CSS / JS)
+src-tauri/      Main Tauri app (Rust source, config, icons)
+setup/          Installer builder (Rust source + installer frontend)
+tools/          Development and test helper scripts
+dist/           Build artifacts (not tracked; distributed via Releases)
+```
+
+## Build Locally
+
+Requires the Rust toolchain, Node.js, and the Tauri CLI.
+
+```bash
+# Install frontend deps (if needed) and build
+npm install
+npm run tauri build
+```
+
+> `src-tauri/bin/ffmpeg.exe`, `setup/payload/`, and the `target/` build output are not tracked in the repository.
+
+## Download
+
+Grab the Windows installer from the [Releases](../../releases) page.
+
+## License
+
+Released under the [MIT License](LICENSE).
