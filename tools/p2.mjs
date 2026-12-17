@@ -1,0 +1,10 @@
+const list = await (await fetch("http://127.0.0.1:9222/json")).json();
+const page = list.find(t=>t.type==="page");
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+let id=0; const w=new Map();
+const send=(m,p={})=>new Promise((ok,no)=>{const i=++id;w.set(i,{ok,no});ws.send(JSON.stringify({id:i,method:m,params:p}))});
+await new Promise(r=>ws.onopen=r);
+ws.onmessage=(e)=>{const m=JSON.parse(e.data); if(m.id&&w.has(m.id)){const x=w.get(m.id);w.delete(m.id);m.error?x.no(new Error(JSON.stringify(m.error))):x.ok(m.result);}};
+const ev=async(x)=>{const r=await send("Runtime.evaluate",{expression:x,returnByValue:true,awaitPromise:true});return r.exceptionDetails?("ERR "+(r.exceptionDetails.exception?.description||"")):r.result.value;};
+console.log(await ev(`JSON.stringify({vw:innerWidth,dpr:devicePixelRatio,panel:document.getElementById('panel').getBoundingClientRect(),bw:getComputedStyle(document.getElementById('panel')).flexBasis, stage:document.getElementById('stage').getBoundingClientRect().width, bodyPad:getComputedStyle(document.getElementById('body')).padding, state:window.__dbg.S().panelW})`));
+ws.close();

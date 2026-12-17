@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>星星视频</title>
+<link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+<svg class="asset-defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ff6ff" /><stop offset=".5" stop-color="#a78bfa" /><stop offset="1" stop-color="#ff7ae0" />
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ============ 开屏 ============ -->
+<div id="splash" class="splash">
+  <div class="splash-bg"></div>
+  <div class="splash-glow"></div>
+  <canvas class="splash-word" id="splashWord" width="1040" height="264"></canvas>
+  <div class="splash-sub" id="splashSub">Rust 内核 · 本地播放 · 4K HDR</div>
+</div>
+
+<!-- ============ 主界面 ============ -->
+<div id="app" class="app">
+
+  <header class="titlebar" id="titlebar">
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M60 6 L70 50 L114 60 L70 70 L60 114 L50 70 L6 60 L50 50 Z" fill="url(#sg)" />
+        </svg>
+      </span>
+      <span class="name" id="brandName">星星视频</span>
+      <span class="ver">5.2</span>
+    </div>
+    <div class="tb-actions">
+      <button class="tb-btn" id="btn-lib" data-tip="媒体库　L">
+        <svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7" height="7" rx="2"/><rect x="13.6" y="3.4" width="7" height="7" rx="2"/><rect x="3.4" y="13.6" width="7" height="7" rx="2"/><rect x="13.6" y="13.6" width="7" height="7" rx="2"/></svg>
+      </button>
+      <button class="tb-btn" id="btn-queue" data-tip="接下来播放　Q">
+        <svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7"/><path d="M18.4 13.4v4.2"/><circle cx="16.8" cy="17.8" r="1.7"/></svg>
+        <b class="badge q-badge" id="qBadge">0</b>
+      </button>
+      <button class="tb-btn" id="btn-settings" data-tip="设置">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.06a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+      <span class="tb-sep"></span>
+      <button class="win" id="w-min" data-tip="最小化"><svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg></button>
+      <button class="win" id="w-max" data-tip="最大化">
+        <svg class="ic-max" viewBox="0 0 12 12"><rect x="3.1" y="3.1" width="5.8" height="5.8" rx="1"/></svg>
+        <svg class="ic-restore" viewBox="0 0 12 12"><rect x="4.1" y="2.6" width="5.3" height="5.3" rx=".9"/><path d="M2.9 4.4v4.7h4.7"/></svg>
+      </button>
+      <button class="win close" id="w-close" data-tip="关闭"><svg viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4L3.4 8.6"/></svg></button>
+    </div>
+  </header>
+
+  <main class="body" id="body">
+    <section class="stage" id="stage">
+      <video id="video" playsinline preload="metadata" crossorigin="anonymous"></video>
+      <div class="stage-dim" id="stageDim"></div>
+      <div class="subs" id="subs"></div>
+
+      <div class="empty" id="empty">
+        <div class="empty-card">
+          <canvas class="empty-word" id="emptyWord" width="1040" height="264"></canvas>
+          <h1 class="sr-only">星星视频</h1>
+          <p>把视频拖进这个窗口，或者点一下下面</p>
+          <button class="pill" id="btn-open-empty">
+            <svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l1.6 2h7.4A1.5 1.5 0 0 1 19 9.5v8A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5Z"/></svg>
+            打开文件
+          </button>
+          <span class="hint">支持 mp4 / mkv / avi / flv / wmv / ts / rmvb / mp3 / flac 等 30+ 格式　·　字幕拖进来即可</span>
+        </div>
+      </div>
+
+      <button class="tap-play" id="tapPlay" aria-label="播放/暂停">
+        <svg class="t-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12Z"/></svg>
+        <svg class="t-pause" viewBox="0 0 24 24"><path d="M8.5 5h3v14h-3zM12.5 5h3v14h-3z"/></svg>
+      </button>
+
+      <div class="flash" id="flash"></div>
+
+      <!-- 格式兼容：转封装 / 转码准备态 -->
+      <div class="prep" id="prep">
+        <div class="prep-in">
+          <div class="prep-row">
+            <span class="prep-dot"></span>
+            <span class="prep-ttl" id="prepTtl">正在准备播放</span>
+          </div>
+          <div class="prep-track"><i id="prepBar"></i></div>
+          <div class="prep-sub" id="prepSub">读取文件信息…</div>
+        </div>
+      </div>
+
+      <!-- 全屏时的信息层（Apple Music 全屏播放器那种） -->
+      <div class="np" id="np">
+        <div class="np-inner">
+          <div class="np-kicker" id="npKicker">正在播放</div>
+          <div class="np-title" id="npTitle">—</div>
+          <div class="np-bar"><i id="npBar"></i></div>
+          <div class="np-time"><span id="npCur">00:00</span><span id="npDur">00:00</span></div>
+        </div>
+      </div>
+
+      <!-- 片尾倒计时 -->
+      <div class="next-card" id="nextCard">
+        <div class="nc-ring">
+          <svg viewBox="0 0 44 44"><circle class="nc-bg" cx="22" cy="22" r="19"/><circle class="nc-fg" id="ncRing" cx="22" cy="22" r="19"/></svg>
+          <b id="ncNum">10</b>
+        </div>
+        <div class="nc-txt"><div class="nc-t">接下来</div><div class="nc-n" id="ncName">—</div></div>
+        <button class="nc-play" id="ncPlay">立即播放</button>
+        <button class="nc-x" id="ncCancel" data-tip="取消"><svg viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4L3.4 8.6"/></svg></button>
+      </div>
+    </section>
+
+    <div class="splitter" id="splitter"><i></i></div>
+
+    <aside class="panel" id="panel">
+      <div class="panel-head">
+        <span class="panel-title">播放列表</span>
+        <span class="panel-count" id="plCount">0</span>
+        <button class="panel-clear" id="btn-clear">清空</button>
+      </div>
+      <div class="panel-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="m16 16 4.2 4.2"/></svg>
+        <input id="plSearch" placeholder="在列表里找…" spellcheck="false" />
+      </div>
+      <ul class="list" id="plList"></ul>
+      <div class="panel-foot" id="panelFoot">
+        <button class="link" id="btn-add">＋ 添加文件</button>
+        <button class="link" id="btn-adddir">＋ 文件夹</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="controls">
+    <div class="seek-row">
+      <span class="t now" id="tCur">00:00</span>
+      <div class="seek" id="seek">
+        <div class="seek-rail">
+          <div class="seek-buf" id="seekBuf"></div>
+          <div class="seek-played" id="seekPlayed"><i class="head-glow"></i></div>
+        </div>
+        <div class="seek-knob" id="seekKnob"></div>
+        <div class="seek-tip" id="seekTip">00:00</div>
+      </div>
+      <span class="t" id="tDur">00:00</span>
+    </div>
+
+    <div class="btn-row">
+      <div class="side left">
+        <button class="ic" id="btn-open" data-tip="打开文件　Ctrl+O">
+          <svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l1.6 2h7.4A1.5 1.5 0 0 1 19 9.5v8A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5Z"/></svg>
+        </button>
+        <button class="ic" id="btn-prev" data-tip="上一个　Ctrl+←">
+          <svg viewBox="0 0 24 24"><path d="M17.5 5.6v12.8L9.4 12Z"/><path d="M6.5 5.5v13"/></svg>
+        </button>
+        <button class="play" id="btn-play" data-tip="播放 / 暂停　空格">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8.6 5.4v13.2L19 12Z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M8.4 5.2h3.1v13.6H8.4zM12.5 5.2h3.1v13.6h-3.1z"/></svg>
+        </button>
+        <button class="ic" id="btn-next" data-tip="下一个　Ctrl+→">
+          <svg viewBox="0 0 24 24"><path d="M6.5 5.6v12.8L14.6 12Z"/><path d="M17.5 5.5v13"/></svg>
+        </button>
+        <span class="title-now" id="nowTitle">没有正在播放的文件</span>
+      </div>
+
+      <div class="side right">
+        <button class="rate-btn" id="btn-rate" data-tip="播放速度">1.0×</button>
+        <button class="ic" id="btn-audio" data-tip="音轨" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4 10h2.6l3.4-2.8v9.6L6.6 14H4Z"/><path d="M13.4 8.6h6.2M13.4 12h6.2M13.4 15.4h6.2"/></svg>
+        </button>
+        <button class="ic cc-btn" id="btn-sub" data-tip="字幕">
+          <svg viewBox="0 0 24 24"><rect x="3.2" y="5.2" width="17.6" height="13.6" rx="3.4"/><path d="M7 14.2h4.2M13.2 14.2H17"/></svg>
+        </button>
+        <button class="ic" id="btn-loop" data-tip="循环方式">
+          <svg viewBox="0 0 24 24"><path d="M4.2 10.6a4 4 0 0 1 4-4h10.2"/><path d="m15.6 3.4 3 3.2-3 3.2"/><path d="M19.8 13.4a4 4 0 0 1-4 4H5.6"/><path d="m8.4 20.6-3-3.2 3-3.2"/></svg>
+          <b class="badge" id="loopBadge">1</b>
+        </button>
+        <button class="ic" id="btn-shot" data-tip="截图　Ctrl+S">
+          <svg viewBox="0 0 24 24"><path d="M4 8.6h3.2l1.4-2.2h6.8l1.4 2.2H20v9H4Z"/><circle cx="12" cy="13" r="3.1"/></svg>
+        </button>
+        <button class="ic hz-btn" id="hz-bright" data-kind="bright" data-tip="亮度（滚轮可调）">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+        </button>
+        <button class="ic hz-btn" id="hz-vol" data-kind="vol" data-tip="音量（滚轮可调）">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5h3l4-3.4v11.8l-4-3.4H4Z"/><path class="wave w1" d="M14.6 9.2a4 4 0 0 1 0 5.6"/><path class="wave w2" d="M17.2 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+        </button>
+        <button class="ic" id="btn-full" data-tip="全屏　F">
+          <svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>
+        </button>
+        <button class="ic" id="btn-more" data-tip="更多">
+          <svg viewBox="0 0 24 24"><circle cx="5.4" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.6" cy="12" r="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 进度条悬停预览 -->
+  <div class="pv" id="pv"><img id="pvImg" alt="" /><span id="pvTime">00:00</span></div>
+
+  <!-- 媒体库（海报墙） -->
+  <section class="library" id="library">
+    <div class="lib-head">
+      <div class="lib-tabs" id="libTabs">
+        <button data-t="all" data-on="1">全部</button>
+        <button data-t="unfinished">未看完</button>
+        <button data-t="fav">收藏</button>
+        <button data-t="recent">最近</button>
+      </div>
+      <div class="lib-right">
+        <span class="lib-count" id="libCount">0 个</span>
+        <button class="lib-x" id="libClose" data-tip="关闭　Esc"><svg viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4L3.4 8.6"/></svg></button>
+      </div>
+    </div>
+    <div class="lib-scroll"><div class="lib-grid" id="libGrid"></div><div class="lib-empty" id="libEmpty">这里还没有内容</div></div>
+  </section>
+
+  <!-- 接下来播放（队列） -->
+  <aside class="queue" id="queue">
+    <div class="q-head">
+      <span>接下来播放</span>
+      <button id="qClear" data-tip="清空队列">清空</button>
+      <button class="q-x" id="qClose" data-tip="关闭"><svg viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4L3.4 8.6"/></svg></button>
+    </div>
+    <ul class="q-list" id="qList"></ul>
+    <div class="q-foot">把列表里的项「加入队列」后会排在这里　·　按住拖动可排序</div>
+  </aside>
+
+  <!-- 文件信息 -->
+  <div class="info" id="info">
+    <div class="info-head"><b>文件信息</b><button id="infoX" data-tip="关闭"><svg viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4L3.4 8.6"/></svg></button></div>
+    <dl class="info-body" id="infoBody"></dl>
+    <div class="info-foot"><button id="infoCopy">复制路径</button><button id="infoReveal">打开所在文件夹</button></div>
+  </div>
+
+  <!-- 迷你播放器 -->
+  <div class="mini" id="mini">
+    <div class="mn-cover" id="mnCover" data-tauri-drag-region></div>
+    <div class="mn-main" data-tauri-drag-region>
+      <div class="mn-title" id="mnTitle" data-tauri-drag-region>没有正在播放的文件</div>
+      <div class="mn-prog"><i id="mnProg"></i></div>
+    </div>
+    <button class="mn-btn" id="mnPrev" data-tip="上一个"><svg viewBox="0 0 24 24"><path d="M17.5 5.6v12.8L9.4 12Z"/><path d="M6.5 5.5v13"/></svg></button>
+    <button class="mn-btn mn-play" id="mnPlay" data-tip="播放 / 暂停">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M8.6 5.4v13.2L19 12Z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M8.4 5.2h3.1v13.6H8.4zM12.5 5.2h3.1v13.6h-3.1z"/></svg>
+    </button>
+    <button class="mn-btn" id="mnNext" data-tip="下一个"><svg viewBox="0 0 24 24"><path d="M6.5 5.6v12.8L14.6 12Z"/><path d="M17.5 5.5v13"/></svg></button>
+    <button class="mn-btn" id="mnRestore" data-tip="还原窗口"><svg viewBox="0 0 24 24"><path d="M4.6 9.2h10.2v10.2H4.6z"/><path d="M8.6 9.2V5h10.2v10.2h-4.2"/></svg></button>
+  </div>
+
+  <!-- 悬浮胶囊 HUD -->
+  <div class="hud-layer" id="hudLayer">
+    <div class="hud" id="hud-bright" data-kind="bright">
+      <span class="hud-val">100%</span>
+      <div class="capsule">
+        <div class="fill"></div>
+        <div class="sparks"></div>
+        <i class="edge"></i>
+        <span class="hud-ic">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+        </span>
+      </div>
+    </div>
+    <div class="hud" id="hud-vol" data-kind="vol">
+      <span class="hud-val">75%</span>
+      <div class="capsule">
+        <div class="fill"></div>
+        <div class="sparks"></div>
+        <i class="edge"></i>
+        <span class="hud-ic">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5h3l4-3.4v11.8l-4-3.4H4Z"/><path d="M14.6 9.2a4 4 0 0 1 0 5.6M17.2 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹出菜单 -->
+  <div class="popmenu" id="popMenu" role="menu"></div>
+
+  <!-- ============ 设置 ============ -->
+  <div class="sheet-mask" id="sheetMask"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-label="设置">
+    <header class="sheet-head">
+      <h2>设置</h2>
+      <button class="sheet-x" id="sheetX" data-tip="关闭"><svg viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4L3.4 8.6"/></svg></button>
+    </header>
+    <div class="sheet-body" id="sheetBody">
+
+      <div class="group">
+        <div class="group-title">外观</div>
+        <label class="row"><span>主题<em>跟随系统 / 强制深色 / 浅色</em></span>
+          <div class="chips" id="s-theme">
+            <button data-v="auto">自动</button><button data-v="dark">深色</button><button data-v="light">浅色</button>
+          </div>
+        </label>
+        <label class="row switch-row"><span>环境取色<em>界面颜色跟着画面走</em></span><button class="switch" id="s-ambient" data-on="1"><i></i></button></label>
+        <label class="row"><span>玻璃浓度<em>控件越透越清</em></span><input type="range" id="s-glass" min="0" max="100" step="1" /><b id="v-glass">62</b></label>
+        <label class="row"><span>画面透明度<em>让视频和界面融合</em></span><input type="range" id="s-opacity" min="40" max="100" step="1" /><b id="v-opacity">100</b></label>
+        <label class="row"><span>窗口圆角<em>0 = 直角</em></span><input type="range" id="s-radius" min="0" max="28" step="1" /><b id="v-radius">20</b></label>
+        <label class="row"><span>动效强度<em>0 = 全部关闭，适合低配机</em></span><input type="range" id="s-motion" min="0" max="100" step="1" /><b id="v-motion">100</b></label>
+      </div>
+
+      <div class="group">
+        <div class="group-title">画面调色</div>
+        <label class="row"><span>亮度<em>真正的调光，不是盖黑布</em></span><input type="range" id="s-bright" min="25" max="150" step="1" /><b id="v-bright">100</b></label>
+        <label class="row"><span>对比度</span><input type="range" id="s-contrast" min="50" max="160" step="1" /><b id="v-contrast">100</b></label>
+        <label class="row"><span>饱和度<em>0 = 黑白</em></span><input type="range" id="s-sat" min="0" max="200" step="1" /><b id="v-sat">100</b></label>
+      </div>
+
+      <div class="group">
+        <div class="group-title">播放</div>
+        <label class="row"><span>默认音量<em>打开新文件时使用</em></span><input type="range" id="s-volume" min="0" max="100" step="1" /><b id="v-volume">75</b></label>
+        <label class="row"><span>默认速度<em>0.5× – 3.0×</em></span><input type="range" id="s-rate" min="50" max="300" step="10" /><b id="v-rate">100</b></label>
+        <label class="row"><span>淡入淡出<em>播放 / 暂停 / 切集时不会「啪」一声</em></span><input type="range" id="s-fade" min="0" max="8" step="0.1" /><b id="v-fade">0.6s</b></label>
+        <label class="row"><span>片尾倒计时<em>还剩几秒时弹出下一集，0 = 不弹</em></span><input type="range" id="s-nextcd" min="0" max="40" step="1" /><b id="v-nextcd">20s</b></label>
+        <label class="row"><span>循环方式<em>播完之后怎么办</em></span>
+          <div class="chips" id="s-loop">
+            <button data-v="0">不循环</button><button data-v="1">列表</button><button data-v="2">单集</button>
+          </div>
+        </label>
+        <label class="row switch-row"><span>记住上次进度<em>每个文件各记各的</em></span><button class="switch" id="s-remember" data-on="1"><i></i></button></label>
+        <label class="row switch-row"><span>自动播放下一集<em>关掉就停在片尾</em></span><button class="switch" id="s-autoplay" data-on="1"><i></i></button></label>
+        <label class="row switch-row"><span>保存播放列表<em>下次打开列表还在</em></span><button class="switch" id="s-savelist" data-on="1"><i></i></button></label>
+      </div>
+
+      <div class="group">
+        <div class="group-title">声音</div>
+        <label class="row switch-row"><span>均衡器<em>10 段 EQ，听歌时更明显</em></span><button class="switch" id="s-eq" data-on="0"><i></i></button></label>
+        <div class="eq-wrap" id="eqWrap">
+          <div class="eq-presets" id="eqPresets">
+            <button data-p="flat" data-on="1">默认</button>
+            <button data-p="pop">流行</button>
+            <button data-p="rock">摇滚</button>
+            <button data-p="vocal">人声</button>
+            <button data-p="bass">低音</button>
+          </div>
+          <div class="eq-bands" id="eqBands"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">字幕</div>
+        <label class="row"><span>字号</span><input type="range" id="s-subsize" min="14" max="40" step="1" /><b id="v-subsize">22</b></label>
+        <label class="row"><span>离底部距离<em>% 画面高度</em></span><input type="range" id="s-subpos" min="1" max="22" step="1" /><b id="v-subpos">6</b></label>
+        <label class="row"><span>描边粗细<em>亮背景里也看得清</em></span><input type="range" id="s-subout" min="0" max="5" step="1" /><b id="v-subout">3</b></label>
+        <label class="row"><span>延迟微调<em>字幕快了就加，慢了就减</em></span><input type="range" id="s-subdelay" min="-5" max="5" step="0.5" /><b id="v-subdelay">0</b></label>
+        <label class="row"><span>颜色</span>
+          <div class="chips colors" id="s-subcolor">
+            <button data-v="#ffffff" style="--c:#fff">白</button>
+            <button data-v="#ffe680" style="--c:#ffe680">黄</button>
+            <button data-v="#9ff2ff" style="--c:#9ff2ff">青</button>
+            <button data-v="#ffb3d9" style="--c:#ffb3d9">粉</button>
+          </div>
+        </label>
+        <label class="row"><span>当前字幕<em id="nowSub">未加载</em></span>
+          <div class="chips"><button id="s-subload">载入</button><button id="s-subclear">关闭</button></div>
+        </label>
+      </div>
+
+      <div class="group">
+        <div class="group-title">快捷键</div>
+        <div class="keys">
+          <span><kbd>空格</kbd>播放 / 暂停</span>
+          <span><kbd>←</kbd><kbd>→</kbd>快退 / 快进 5 秒</span>
+          <span><kbd>双击</kbd>左 / 右半屏：退 / 进 10 秒</span>
+          <span><kbd>[</kbd><kbd>]</kbd>减速 / 加速</span>
+          <span><kbd>,</kbd><kbd>.</kbd>上一帧 / 下一帧</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd>音量 ±5%</span>
+          <span><kbd>L</kbd>媒体库</span>
+          <span><kbd>Q</kbd>接下来播放</span>
+          <span><kbd>P</kbd>画中画</span>
+          <span><kbd>T</kbd>迷你播放器</span>
+          <span><kbd>D</kbd>文件信息</span>
+          <span><kbd>Ctrl</kbd>+<kbd>S</kbd>截图</span>
+          <span><kbd>F</kbd>全屏</span>
+          <span><kbd>M</kbd>静音</span>
+          <span><kbd>V</kbd>字幕开关</span>
+          <span><kbd>Ctrl</kbd>+<kbd>O</kbd>打开文件</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">文件与系统</div>
+        <label class="row"><span>解码缓存<em id="cacheInfo">正在统计…</em></span>
+          <div class="chips"><button id="cacheClear">清理</button><button id="cacheOpen">打开文件夹</button></div>
+        </label>
+        <label class="row"><span>默认播放器<em>双击视频文件时用星星视频打开</em></span>
+          <div class="chips"><button id="setDefault">打开系统设置</button></div>
+        </label>
+      </div>
+
+      <div class="group about">
+        <div class="group-title">关于</div>
+        <p>星星视频 5.2 · Rust + Tauri　·　由 <b class="zcy">ZCY</b> 编写</p>
+        <p class="muted">5.2 把「能放」补成「能看」：多音轨的片源可以当场切国语 / 原声，MKV 里的内嵌字幕能直接抽出来用，解码缓存有了上限和清理入口，也能一键跳到系统的默认播放器设置。5.1 是格式兼容——MKV / AVI / FLV / WMV / TS / RMVB 靠内置解码引擎直接播。5.0 学的是 Apple TV 和 Apple Music：界面颜色跟着画面走、每集各记各的进度、接下来播什么一眼看得见、悬停能预览帧、全屏有信息层、还有画中画和迷你条。</p>
+      </div>
+    </div>
+    <footer class="sheet-foot">
+      <button class="ghost" id="btn-reset">恢复默认</button>
+      <button class="pill small" id="btn-done">完成</button>
+    </footer>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <div class="resize-layer" id="resizeLayer">
+    <i data-dir="North"></i><i data-dir="South"></i><i data-dir="West"></i><i data-dir="East"></i>
+    <i data-dir="NorthWest"></i><i data-dir="NorthEast"></i><i data-dir="SouthWest"></i><i data-dir="SouthEast"></i>
+  </div>
+  <input type="file" id="fileInput" multiple accept="video/*,audio/*,.mkv,.srt,.ass,.ssa" hidden />
+</div>
+
+<script src="js/brand.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# ---- Rust / Tauri 编译产物 ----
+**/target/
+src-tauri/bin/ffmpeg.exe
+setup/payload/
+setup/payload/bin/
+
+# ---- 构建产物与安装包（通过 GitHub Release 分发） ----
+dist/
+installer/
+*.exe
+*.zip
+*.msi
+
+# ---- 日志 / 运行缓存 ----
+*.log
+ffmpeg-*.log
+tools/build.log
+
+# ---- 调试截图 / 临时素材 / 下载包 ----
+tools/shots/
+tools/ffdl/
+
+# ---- 系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+node_modules/

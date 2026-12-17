@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星星视频 安装</title>
+<style>
+  :root{
+    --ink:#111827; --sub:#6b7280; --line:#e8ebf1;
+    --accent:#3b82f6; --accent2:#7c5cff; --ok:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  html,body{width:100%;height:100%;background:transparent;overflow:hidden;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    color:var(--ink);user-select:none;cursor:default}
+  .win{position:relative;display:flex;width:100%;height:100%;border-radius:16px;overflow:hidden;
+    background:#fff;box-shadow:0 22px 60px rgba(8,14,30,.30),0 0 0 1px rgba(10,20,40,.06)}
+
+  /* ---------- 左侧品牌栏 ---------- */
+  .rail{position:relative;width:238px;flex:0 0 238px;color:#fff;overflow:hidden;
+    background:radial-gradient(120% 90% at 18% 8%,#33518f 0%,transparent 55%),
+               radial-gradient(100% 80% at 92% 92%,#5b3fb0 0%,transparent 60%),
+               linear-gradient(165deg,#111a30 0%,#16224a 48%,#0d1224 100%)}
+  .rail::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(1.2px 1.2px at 24px 40px,rgba(255,255,255,.75),transparent),
+      radial-gradient(1px 1px at 96px 120px,rgba(255,255,255,.55),transparent),
+      radial-gradient(1.4px 1.4px at 168px 62px,rgba(255,255,255,.65),transparent),
+      radial-gradient(1px 1px at 60px 214px,rgba(255,255,255,.5),transparent),
+      radial-gradient(1.2px 1.2px at 196px 268px,rgba(255,255,255,.6),transparent),
+      radial-gradient(1px 1px at 132px 330px,rgba(255,255,255,.45),transparent),
+      radial-gradient(1.3px 1.3px at 30px 396px,rgba(255,255,255,.5),transparent);
+    animation:twinkle 6s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.85}50%{opacity:.35}}
+  .rail .glow{position:absolute;left:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,92,255,.55),transparent 68%);filter:blur(14px);
+    animation:float 9s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(18px,-22px,0)}}
+  .rail-in{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;padding:34px 24px 22px}
+  .word{width:108px;height:auto;display:block;margin:0 0 12px;
+    filter:drop-shadow(0 8px 24px rgba(120,190,255,.45))}
+  .word.done{animation:wpulse 5s ease-in-out infinite}
+  @keyframes wpulse{0%,100%{filter:drop-shadow(0 8px 20px rgba(120,190,255,.34))}
+    50%{filter:drop-shadow(0 8px 34px rgba(140,150,255,.55))}}
+  .logo{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;
+    background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.3);
+    backdrop-filter:blur(6px)}
+  .logo svg{width:32px;height:32px;filter:drop-shadow(0 2px 6px rgba(120,180,255,.6))}
+  .brand{margin-top:20px;font-size:23px;font-weight:700;letter-spacing:.5px}
+  .ver{margin-top:7px;font-size:12px;color:rgba(255,255,255,.58);letter-spacing:1.2px}
+  .tag{margin-top:16px;font-size:12.5px;line-height:1.75;color:rgba(255,255,255,.72)}
+  .rail-foot{margin-top:auto;font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.6px}
+
+  /* ---------- 右侧 ---------- */
+  .main{position:relative;flex:1;display:flex;flex-direction:column;min-width:0;background:#fff}
+  .bar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 26px}
+  .crumb{font-size:12.5px;color:#9aa2b1;letter-spacing:.4px}
+  .wbtns{display:flex;gap:2px}
+  .wb{width:34px;height:30px;border:0;border-radius:8px;background:transparent;color:#8b93a3;
+    font-size:14px;line-height:1;cursor:default;transition:.16s}
+  .wb:hover{background:#f1f3f8;color:#333}
+  .wb.close:hover{background:#ef4444;color:#fff}
+
+  .view{display:none;flex:1;flex-direction:column;padding:0 30px 24px}
+  .view.on{display:flex;animation:in .32s cubic-bezier(.2,.9,.25,1)}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2{font-size:20px;font-weight:700;letter-spacing:.2px}
+  .hint{margin-top:7px;font-size:12.5px;color:var(--sub);line-height:1.6}
+
+  .pathrow{margin-top:18px;display:flex;gap:8px}
+  .path{flex:1;height:40px;display:flex;align-items:center;padding:0 12px;border-radius:10px;
+    border:1px solid var(--line);background:#fafbfd;font-size:12.5px;color:#374151;
+    overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .btn{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    font-size:12.5px;color:#374151;transition:.16s;cursor:default}
+  .btn:hover{border-color:#cfd6e4;background:#f8fafc}
+
+  .gtitle{margin-top:20px;font-size:12.5px;font-weight:600;color:#48505f;letter-spacing:.3px}
+  .grid{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .chk{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:11px;
+    border:1px solid var(--line);background:#fff;transition:.18s;cursor:default}
+  .chk:hover{border-color:#d5dcea;background:#fbfcfe}
+  .chk .bx{width:16px;height:16px;border-radius:5px;border:1.5px solid #cfd6e4;flex:0 0 16px;
+    display:grid;place-items:center;transition:.18s}
+  .chk .bx svg{width:10px;height:10px;opacity:0;transform:scale(.6);transition:.18s}
+  .chk b{font-size:12.5px;font-weight:500;color:#374151}
+  .chk.on{border-color:rgba(59,130,246,.55);background:linear-gradient(180deg,#f4f8ff,#eef4ff)}
+  .chk.on .bx{background:linear-gradient(150deg,var(--accent),var(--accent2));border-color:transparent}
+  .chk.on .bx svg{opacity:1;transform:scale(1)}
+
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+  .feat{padding:11px 12px;border-radius:12px;border:1px solid #eef1f7;
+    background:linear-gradient(180deg,#f9fbfe,#f3f6fc)}
+  .feat b{display:block;font-size:12px;font-weight:600;color:#334155;letter-spacing:.2px}
+  .feat span{display:block;margin-top:4px;font-size:11px;color:#93a0b4}
+
+  .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding-top:16px}
+  .meta{font-size:11.5px;color:#9aa2b1;line-height:1.6}
+  .primary{height:42px;padding:0 26px;border:0;border-radius:11px;color:#fff;font-size:13.5px;
+    font-weight:600;letter-spacing:.6px;cursor:default;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#4a8cf7,#7c5cff);
+    box-shadow:0 10px 24px rgba(80,110,240,.32);transition:.18s}
+  .primary:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(80,110,240,.42)}
+  .primary:active{transform:translateY(0) scale(.985)}
+  .primary::after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+    transform:skewX(-18deg);animation:shine 3.2s ease-in-out infinite}
+  @keyframes shine{0%{left:-45%}55%{left:120%}100%{left:120%}}
+
+  /* 进度 */
+  .pg{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:10px}
+  .pct{font-size:52px;font-weight:800;letter-spacing:-1px;
+    background:linear-gradient(135deg,#3b82f6,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent;
+    font-variant-numeric:tabular-nums}
+  .pct small{font-size:16px;font-weight:600;margin-left:2px}
+  .track{margin-top:18px;width:100%;height:6px;border-radius:99px;background:#eef1f7;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:99px;transition:width .4s cubic-bezier(.3,.9,.3,1);
+    background:linear-gradient(90deg,#4a8cf7,#7c5cff);
+    box-shadow:0 0 12px rgba(90,120,245,.55)}
+  .step{margin-top:16px;font-size:12.5px;color:var(--sub);height:18px}
+
+  /* 完成 */
+  .done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ok{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(150deg,#34d399,#22c55e);
+    box-shadow:0 10px 22px rgba(34,197,94,.22);
+    animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .ok svg{width:34px;height:34px}
+  .dtitle{margin-top:18px;font-size:20px;font-weight:700}
+  .dpath{margin-top:9px;font-size:12px;color:#8b93a3;max-width:420px;text-align:center;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .drow{margin-top:24px;display:flex;gap:10px}
+
+  /* 卸载 */
+  .warn{display:flex;gap:12px;margin-top:18px;padding:14px;border-radius:12px;
+    background:#fff7ed;border:1px solid #fed7aa}
+  .warn svg{width:20px;height:20px;flex:0 0 20px}
+  .warn p{font-size:12.5px;line-height:1.7;color:#9a3412}
+  .danger{background:linear-gradient(135deg,#f97316,#ef4444);box-shadow:0 10px 24px rgba(239,68,68,.3)}
+  .toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;
+    padding:9px 16px;border-radius:10px;background:#1f2937;color:#fff;font-size:12px;
+    transition:.28s;pointer-events:none;max-width:80%}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="win">
+  <aside class="rail" data-tauri-drag-region>
+    <div class="glow"></div>
+    <div class="rail-in">
+      <canvas class="word" id="railWord" width="300" height="940"></canvas>
+      <div class="ver">VERSION 5.2.0</div>
+      <div class="tag">轻、快、好看的<br/>Windows 视频播放器</div>
+      <div class="rail-foot">ZCY 出品 · 为喜欢看片的人而做</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="bar" data-tauri-drag-region>
+      <div class="crumb" id="crumb">准备安装</div>
+      <div class="wbtns">
+        <button class="wb" id="btnMin" title="最小化">&#8212;</button>
+        <button class="wb close" id="btnClose" title="关闭">&#215;</button>
+      </div>
+    </div>
+
+    <!-- 安装 -->
+    <section class="view on" id="vInstall">
+      <h2>选择安装位置</h2>
+      <div class="hint">装到你想装的地方，之后随时可以从「设置 → 应用」卸载。</div>
+      <div class="pathrow">
+        <div class="path" id="pathText">C:\Program Files\星星视频</div>
+        <button class="btn" id="btnBrowse">更改</button>
+      </div>
+
+      <div class="gtitle">安装组件</div>
+      <div class="grid" id="grid">
+        <div class="chk on" data-k="desktop">
+          <span class="bx"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.5 2.6L10 3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <b>桌面快捷方式</b>
+        </div>
+        <div class="chk on" data-k="start_menu">
+          <span class="bx"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.5 2.6L10 3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <b>开始菜单</b>
+        </div>
+        <div class="chk on" data-k="taskbar">
+          <span class="bx"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.5 2.6L10 3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <b>固定到任务栏</b>
+        </div>
+        <div class="chk on" data-k="context_menu">
+          <span class="bx"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.5 2.6L10 3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <b>右键「用星星视频播放」</b>
+        </div>
+      </div>
+
+      <div class="feats">
+        <div class="feat"><b>4K 视片源</b><span>硬解优先，必要时转码</span></div>
+        <div class="feat"><b>沉浸光感</b><span>胶囊音量 · 星光粒子</span></div>
+        <div class="feat"><b>37 种格式</b><span>可切音轨 · 内嵌字幕</span></div>
+      </div>
+
+      <div class="foot">
+        <div class="meta">需要约 160 MB 空间（含解码引擎）· 支持 Win10 / Win11 64 位</div>
+        <button class="primary" id="btnInstall">立即安装</button>
+      </div>
+    </section>
+
+    <!-- 进度 -->
+    <section class="view" id="vProgress">
+      <div class="pg">
+        <div class="pct"><span id="pctNum">0</span><small>%</small></div>
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <div class="step" id="stepText">正在准备…</div>
+      </div>
+    </section>
+
+    <!-- 完成 -->
+    <section class="view" id="vDone">
+      <div class="done">
+        <div class="ok"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5.2L19.5 6.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="dtitle" id="doneTitle">安装完成</div>
+        <div class="dpath" id="donePath"></div>
+        <div class="drow">
+          <button class="primary" id="btnOpen">立即打开</button>
+          <button class="btn" id="btnFinish">完成</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 卸载 -->
+    <section class="view" id="vUninstall">
+      <h2>卸载星星视频</h2>
+      <div class="hint">将移除程序文件、快捷方式和右键菜单。</div>
+      <div class="warn">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="#f97316" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="#f97316" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#f97316"/></svg>
+        <p id="unText">确认要卸载吗？卸载后需要重新安装才能继续使用。</p>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="chk" data-k="purge" id="chkPurge">
+          <span class="bx"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.5 2.6L10 3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <b>同时清除播放记录与设置</b>
+        </div>
+      </div>
+      <div class="foot">
+        <div class="meta" id="unDir"></div>
+        <button class="primary danger" id="btnUninstall">卸载</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </main>
+</div>
+
+<script>
+const inv = window.__TAURI__.core.invoke;
+const $ = id => document.getElementById(id);
+
+let state = { dir: '', mode: 'install', opts: {} };
+
+const views = { install: 'vInstall', progress: 'vProgress', done: 'vDone', uninstall: 'vUninstall' };
+function show(name) {
+  Object.values(views).forEach(v => $(v).classList.remove('on'));
+  $(views[name]).classList.add('on');
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
+/* 组件勾选 */
+$('grid').addEventListener('click', e => {
+  const c = e.target.closest('.chk'); if (c) c.classList.toggle('on');
+});
+$('chkPurge').addEventListener('click', () => $('chkPurge').classList.toggle('on'));
+
+/* 窗口按钮 */
+$('btnMin').onclick = () => inv('win_min');
+$('btnClose').onclick = () => inv('quit');
+
+/* 选目录 */
+$('btnBrowse').onclick = async () => {
+  const p = await inv('pick_dir', { start: state.dir });
+  if (p) { state.dir = p; $('pathText').textContent = p; }
+};
+
+/* 安装 */
+$('btnInstall').onclick = async () => {
+  const o = { dir: state.dir, desktop: false, start_menu: false, taskbar: false, context_menu: false };
+  document.querySelectorAll('#grid .chk').forEach(c => { o[c.dataset.k] = c.classList.contains('on'); });
+  show('progress');
+  $('crumb').textContent = '正在安装';
+  $('pctNum').textContent = '0';
+  $('fill').style.width = '0%';
+  $('stepText').textContent = '正在准备…';
+
+  let finished = false;
+  let shown = 0, lastI = 0, lastChange = Date.now();
+  (async function poll() {
+    while (!finished) {
+      try {
+        const s = await inv('install_status');
+        const now = Date.now();
+        if (s.i !== lastI) { lastI = s.i; lastChange = now; }
+        let target = s.total ? s.i / s.total * 100 : 0;
+        // 某一步卡在耗时操作上时，让数字自己慢慢往前爬，别像卡死
+        if (now - lastChange > 600 && s.i < s.total) target = Math.min(target + 6, 99);
+        if (shown < target) shown += Math.max(0.9, (target - shown) * 0.32);
+        shown = Math.min(shown, 99.4);
+        $('pctNum').textContent = Math.round(shown);
+        $('fill').style.width = shown + '%';
+        if (s.label) $('stepText').textContent = s.label + '…';
+      } catch (e) { /* 忽略单次轮询失败 */ }
+      await new Promise(r => setTimeout(r, 100));
+    }
+  })();
+
+  try {
+    await inv('do_install', { opts: o });
+    finished = true;
+    $('pctNum').textContent = '100';
+    $('fill').style.width = '100%';
+    $('stepText').textContent = '完成';
+    await new Promise(r => setTimeout(r, 420));
+    $('crumb').textContent = '安装成功';
+    $('doneTitle').textContent = '安装完成';
+    $('donePath').textContent = state.dir;
+    show('done');
+  } catch (err) {
+    finished = true;
+    show('install');
+    $('crumb').textContent = '准备安装';
+    toast(String(err));
+  }
+};
+
+$('btnOpen').onclick = () => { inv('launch_app', { dir: state.dir }); inv('quit'); };
+$('btnFinish').onclick = () => inv('quit');
+
+/* 卸载 */
+$('btnUninstall').onclick = async () => {
+  const purge = $('chkPurge').classList.contains('on');
+  $('btnUninstall').textContent = '正在卸载…';
+  await inv('spawn_uninstall_worker_cmd', { dir: state.dir, purge });
+};
+
+(async () => {
+  const p = await inv('preflight');
+  state.dir = p.dir;
+  state.mode = p.mode;
+  if (p.mode === 'uninstall') {
+    $('crumb').textContent = '卸载';
+    $('unDir').textContent = p.dir;
+    show('uninstall');
+  } else {
+    $('pathText').textContent = p.dir;
+    if (p.hasOld) $('crumb').textContent = '安装 / 升级到 ' + p.ver;
+    show('install');
+  }
+})();
+</script>
+<script>
+/* ---------------- 字标：轮廓扫描成形（竖排，小尺寸下保证可读） ---------------- */
+(function () {
+  const cv = document.getElementById('railWord');
+  const W = 300, H = 940, TEXT = '星星视频';
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  /* 1. 把文字画到离屏，取轮廓 */
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const oc = off.getContext('2d', { willReadFrequently: true });
+  const chars = Array.from(TEXT);
+  oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillStyle = '#fff';
+  let size = Math.min(H / chars.length * 0.9, W * 0.84);
+  const setFont = (s) => { oc.font = '700 ' + s + 'px "Microsoft YaHei","PingFang SC",system-ui,sans-serif'; };
+  setFont(size);
+  const maxW = Math.max.apply(null, chars.map((c) => oc.measureText(c).width));
+  if (maxW > W * 0.94) { size *= W * 0.94 / maxW; setFont(size); }
+  chars.forEach((c, i) => oc.fillText(c, W / 2, (i + 0.5) * H / chars.length + size * 0.02));
+
+  const data = oc.getImageData(0, 0, W, H).data;
+
+  /* 2. 轮廓图（沿字形边缘 2px） */
+  const edge = document.createElement('canvas');
+  edge.width = W; edge.height = H;
+  const ec = edge.getContext('2d');
+  const img = ec.createImageData(W, H), d = img.data;
+  const A = (x, y) => data[(y * W + x) * 4 + 3];
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (A(x, y) < 90) continue;
+      const inner = A(x - 1, y) >= 90 && A(x + 1, y) >= 90 && A(x, y - 1) >= 90 && A(x, y + 1) >= 90;
+      const o = (y * W + x) * 4;
+      const g = y / H;
+      if (inner) {
+        /* 内部：极淡的同色填充，给形体 */
+        d[o] = Math.round(120 + 60 * g);
+        d[o + 1] = Math.round(225 - 40 * g);
+        d[o + 2] = 255;
+        d[o + 3] = 34;
+      } else {
+        d[o] = Math.round(150 + 55 * g);
+        d[o + 1] = Math.round(245 - 40 * g);
+        d[o + 2] = 255;
+        d[o + 3] = 255;
+      }
+    }
+  }
+  ec.putImageData(img, 0, 0);
+
+  /* 3. 从上到下扫描揭示 */
+  const DUR = 820;
+  const t0 = performance.now();
+  function draw(p) {
+    ctx.clearRect(0, 0, W, H);
+    const front = p * (H + 40) - 20;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, Math.max(0, front));
+    ctx.clip();
+    ctx.drawImage(edge, 0, 0);
+    ctx.restore();
+    /* 扫描亮线 */
+    if (p < 0.995) {
+      const g = ctx.createLinearGradient(0, front - 16, 0, front + 2);
+      g.addColorStop(0, 'rgba(150,235,255,0)');
+      g.addColorStop(1, 'rgba(225,250,255,.85)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, Math.max(0, front - 16), W, 18);
+    }
+  }
+  (function tick(now) {
+    const p = clamp01((now - t0) / DUR);
+    draw(p);
+    if (p < 1) requestAnimationFrame(tick);
+    else cv.classList.add('done');
+  })(t0);
+})();
+</script>
+</body>
+</html>
